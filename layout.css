@@ -1,0 +1,256 @@
+:root {
+  --pf-gap: 20pt;
+  --pf-create-size: 42px;
+  --pf-glass: light-dark(rgb(255 255 255 / 60%), rgb(34 34 36 / 60%));
+  --pf-ink: light-dark(#202124, #f2f2f2);
+  --pf-edge: light-dark(rgb(0 0 0 / 14%), rgb(255 255 255 / 22%));
+}
+
+[data-pf-sidebar], [data-pf-rail-wrapper], [data-pf-preview-tabs], [data-pf-native-create] {
+  display: none !important;
+}
+[data-pf-gutter="margin-inline-start"] { margin-inline-start: 0 !important; }
+[data-pf-gutter="padding-inline-start"] { padding-inline-start: 0 !important; }
+[data-pf-gutter="inset-inline-start"] { inset-inline-start: 0 !important; }
+
+.pf-actions, .pf-create {
+  color-scheme: light dark;
+  position: fixed;
+  inset-block-end: var(--pf-gap);
+  box-sizing: border-box;
+  color: var(--pf-ink);
+  border: 1px solid var(--pf-edge);
+  border-radius: 999px;
+  background: var(--pf-glass);
+  backdrop-filter: blur(18px) saturate(155%);
+  box-shadow: 0 4px 20px rgb(0 0 0 / 15%);
+  z-index: 30;
+}
+.pf-actions {
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: max-content;
+  max-inline-size: calc(100% - 2 * (var(--pf-gap) + var(--pf-create-size) + 8px));
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.pf-actions > :is(a, button) {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 42px;
+  block-size: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.pf-actions > :is(a, button):hover,
+.pf-actions > [aria-current="page"] { background: color-mix(in srgb, currentColor 12%, transparent); }
+.pf-actions > :focus-visible { outline-offset: -2px; }
+.pf-actions > button:disabled { opacity: .45; cursor: default; }
+.pf-create {
+  inset-inline-end: var(--pf-gap);
+  display: grid;
+  place-items: center;
+  inline-size: var(--pf-create-size);
+  block-size: var(--pf-create-size);
+  padding: 0;
+  cursor: pointer;
+}
+.pf-actions > [hidden], .pf-create[hidden] { display: none; }
+.pf-icon { font: 22px system-ui, sans-serif; line-height: 1; }
+.pf-icon > svg { display: block; inline-size: 22px; block-size: 22px; fill: currentColor; }
+.pf-icon-home { color: #e60023; }
+.pf-icon-create {
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+  background: #e60023;
+  color: white;
+}
+.pf-icon-create { inline-size: 30px; block-size: 30px; }
+.pf-create:hover .pf-icon-create { background: #c90020; }
+.pf-icon-search {
+  box-sizing: border-box;
+  position: relative;
+  inline-size: 14px;
+  block-size: 14px;
+  margin: 0 3px 3px 0;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.pf-icon-search::after {
+  content: "";
+  position: absolute;
+  inline-size: 7px;
+  block-size: 2px;
+  inset: 8px auto auto 8px;
+  background: currentColor;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  transform-origin: left;
+}
+
+[data-pf-share], [data-pf-share] * { white-space: nowrap !important; }
+[data-pf-share] { flex-shrink: 0 !important; max-inline-size: 100%; }
+[data-pf-share-row] { flex-wrap: wrap !important; }
+html:not([data-pf-search-open]) [data-pf-search] { display: none !important; }
+html[data-pf-search-open] [data-pf-search] {
+  position: fixed !important;
+  inset: auto 12px calc(var(--pf-gap) + 60px) !important;
+  max-inline-size: 560px !important;
+  margin-inline: auto !important;
+  inline-size: calc(100% - 24px) !important;
+  z-index: 31 !important;
+}
+
+/* Keep Pinterest's search field and account controls in their original DOM. */
+[data-pf-header-wall] {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+  backdrop-filter: none !important;
+  pointer-events: none;
+}
+[data-pf-header-profile], [data-pf-header-account], [data-pf-search],
+[data-pf-native-search-trigger], .pf-search-trigger {
+  color-scheme: light dark;
+  pointer-events: auto;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--pf-glass);
+  backdrop-filter: blur(18px) saturate(155%);
+  box-shadow: 0 4px 20px rgb(0 0 0 / 15%);
+}
+[data-pf-header-profile], [data-pf-header-account], [data-pf-native-search-trigger], .pf-search-trigger {
+  position: fixed !important;
+  inset-block-start: var(--pf-gap);
+  min-inline-size: 42px;
+  min-block-size: 42px;
+  z-index: 31;
+}
+[data-pf-header-profile] {
+  inset: var(--pf-gap) calc(var(--pf-gap) + 48px) auto auto !important;
+  display: grid;
+  place-items: center;
+}
+[data-pf-header-account] { inset: var(--pf-gap) var(--pf-gap) auto auto !important; }
+[data-pf-native-search-trigger], .pf-search-trigger {
+  inset: var(--pf-gap) auto auto var(--pf-gap) !important;
+  display: grid;
+  place-items: center;
+  color: var(--pf-ink);
+  border: 1px solid var(--pf-edge);
+  cursor: pointer;
+}
+html[data-pf-search-open] [data-pf-search] {
+  inset: calc(var(--pf-gap) + 50px) auto auto var(--pf-gap) !important;
+  min-inline-size: 0 !important;
+  inline-size: min(560px, calc(100% - 2 * var(--pf-gap))) !important;
+  margin: 0 !important;
+}
+.pf-actions {
+  padding: 8px 12px;
+  gap: 6px;
+}
+.pf-actions > :is(a, button) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  inline-size: 63px;
+  block-size: 57px;
+}
+.pf-actions .pf-icon > svg { inline-size: 33px; block-size: 33px; }
+.pf-tab-label { display: none; white-space: nowrap; font: 600 15px system-ui, sans-serif; }
+.pf-actions > [aria-current="page"] {
+  inline-size: auto;
+  padding-inline: 14px;
+}
+.pf-actions > [aria-current="page"] .pf-tab-label { display: block; }
+@media (max-width: 430px) {
+  .pf-actions { margin-inline-start: 12px; }
+}
+[data-pf-header-wall] :is(a[href], button, input, [role="button"], [role="menu"]) {
+  pointer-events: auto;
+}
+
+[data-pf-header-wall]::before, [data-pf-header-wall]::after {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Pinterest keeps ownership of the tabs, including their selection and links. */
+[data-pf-home-tabs-shell] {
+  position: sticky !important;
+  inset-block-start: calc(var(--pf-gap) + 50px) !important;
+  z-index: 29 !important;
+}
+[data-pf-home-tabs-shell], [data-pf-home-tabs-wrapper] {
+  background: transparent !important;
+  transform: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+[data-pf-home-tabs-area] {
+  margin-inline: var(--pf-gap) !important;
+  padding-inline: 0 !important;
+}
+[data-pf-home-tabs-track] {
+  inset-inline: auto !important;
+  transition: none !important;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+[data-pf-home-tabs-track] > :has(> [data-pf-home-tablist]) {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+[data-pf-home-tabs-area] [style*="linear-gradient"]:has(button[aria-label="次のタブ"], button[aria-label="前のタブ"]) {
+  display: none !important;
+}
+[data-pf-home-tablist] {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  justify-content: start !important;
+  align-self: center;
+  box-sizing: border-box;
+  inline-size: max-content;
+  max-inline-size: 100%;
+  margin-inline: auto;
+  padding: 4px 8px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  color-scheme: light dark;
+  border: 1px solid var(--pf-edge);
+  border-radius: 999px;
+  background: var(--pf-glass);
+  backdrop-filter: blur(18px) saturate(155%);
+  box-shadow: 0 4px 20px rgb(0 0 0 / 15%);
+}
+[data-pf-home-tablist] > [role="tab"] { flex: none; }
+[data-pf-home-tablist] > [role="tab"] > div > div { background: transparent !important; }
+[data-pf-home-tablist] > [role="tab"]:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+[data-pf-home-tabs-fallback] {
+  position: fixed;
+  inset: calc(var(--pf-gap) + 50px) var(--pf-gap) auto;
+  max-inline-size: calc(100% - 2 * var(--pf-gap));
+  z-index: 29;
+}
+[data-pf-home-tabs-area] :has(> div > [data-pf-home-tabs-track]) {
+  min-inline-size: 0;
+}
+[data-pf-home-tablist] > [aria-selected="true"] > div > div {
+  background: color-mix(in srgb, currentColor 12%, transparent) !important;
+}
