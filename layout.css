@@ -1,17 +1,203 @@
 :root {
   --pf-gap: 20pt;
-  --pf-create-size: 42px;
+  --pf-tool-size: 48px;
+  --pf-tool-gap: 8px;
+  --pf-tool-step: calc(var(--pf-tool-size) + var(--pf-tool-gap));
+  --pf-create-slot: 0px;
   --pf-glass: light-dark(rgb(255 255 255 / 60%), rgb(34 34 36 / 60%));
   --pf-ink: light-dark(#202124, #f2f2f2);
   --pf-edge: light-dark(rgb(0 0 0 / 14%), rgb(255 255 255 / 22%));
+  --pf-motion: 150ms cubic-bezier(.2, .75, .3, 1);
+  --pf-press-scale: .97;
+  --pf-hover-glint: light-dark(rgb(255 255 255 / 22%), rgb(255 255 255 / 12%));
 }
 
-[data-pf-sidebar], [data-pf-rail-wrapper], [data-pf-preview-tabs], [data-pf-native-create] {
+/* Apply the page palette only while the extension's navigation is mounted. */
+@media (prefers-color-scheme: dark) {
+  :root:has(> body > .pf-actions) {
+    color-scheme: dark;
+    --sema-color-background-default: #171719;
+    --sema-color-background-secondary: #252528;
+    --sema-color-background-tertiary: #37373b;
+    --sema-color-background-elevation-accent: #2b2b2e;
+    --sema-color-background-elevation-floating: #29292c;
+    --sema-color-background-elevation-raised: #222225;
+    --sema-color-background-selected: #38383e;
+    --sema-color-hover-background-default: #252528;
+    --sema-color-hover-background-secondary: #343438;
+    --sema-color-pressed-background-default: #303034;
+    --sema-color-pressed-background-secondary: #404045;
+    --sema-color-text-default: #f2f2f2;
+    --sema-color-text-subtle: #b7b7bd;
+    --sema-color-icon-default: #f2f2f2;
+    --sema-color-icon-subtle: #b7b7bd;
+    --sema-color-border-default: #4b4b52;
+    --sema-color-border-decorative: #39393e;
+  }
+  :root:has(> body > .pf-actions),
+  body:has(> .pf-actions) {
+    background-color: var(--sema-color-background-default);
+    color: var(--pf-ink);
+  }
+  body:has(> .pf-actions) [role="tablist"]:has(> #homefeed[role="tab"]) {
+    color: var(--pf-ink);
+  }
+}
+
+[data-pf-sidebar], [data-pf-rail-wrapper], [data-pf-preview-tabs],
+[data-pf-native-create], [data-pf-header-account], [data-pf-header-profile],
+[data-pf-search-tooltip], [data-pf-saved-header] {
   display: none !important;
 }
+[data-pf-board-header-spacer] { padding-top: 0 !important; }
 [data-pf-gutter="margin-inline-start"] { margin-inline-start: 0 !important; }
 [data-pf-gutter="padding-inline-start"] { padding-inline-start: 0 !important; }
 [data-pf-gutter="inset-inline-start"] { inset-inline-start: 0 !important; }
+[data-pf-saved-header-spacer] {
+  padding-top: 50px !important;
+  padding-inline: min(50px, 5vw) !important;
+}
+/* Keep Pinterest's virtualized grid mounted behind the themed view. */
+[data-pf-board-source] {
+  position: fixed !important;
+  inset: 0 auto auto 0;
+  min-width: 12000px;
+  visibility: hidden;
+  pointer-events: none;
+}
+[data-pf-board-source] [data-test-id="max-width-container"] {
+  max-width: none !important;
+}
+.pf-board-groups {
+  color-scheme: light dark;
+  color: var(--pf-ink);
+  padding-block-end: 112px;
+}
+[data-pf-board-list] [class~="overflowHidden_K"]:has(.pf-board-groups) {
+  overflow: visible !important;
+}
+.pf-board-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-end: 22px;
+}
+.pf-board-filters button {
+  padding: 6px 12px;
+  border: 1px solid var(--pf-edge);
+  border-radius: 999px;
+  background: var(--pf-glass);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pf-board-filters button[aria-pressed="true"] {
+  background: var(--pf-ink);
+  color: light-dark(white, #202124);
+}
+.pf-board-groups section + section { margin-block-start: 24px; }
+.pf-board-groups h2 { margin: 0 0 10px; font-size: 18px; }
+.pf-board-group-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr));
+  gap: 14px;
+}
+@media (min-width: 620px) and (max-width: 1120px) {
+  .pf-board-group-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.pf-board-group-card {
+  position: relative;
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid light-dark(rgb(255 255 255 / 92%), rgb(255 255 255 / 28%));
+  border-radius: 18px;
+  background: var(--pf-glass);
+  box-shadow: 0 2px 9px rgb(0 0 0 / 13%), inset 0 0 0 1px rgb(120 120 120 / 15%);
+}
+.pf-board-group-card > a { display: block; color: inherit; }
+.pf-board-group-cover { border-radius: 13px; }
+.pf-board-group-title {
+  position: absolute;
+  inset: auto 12px 12px;
+  padding: 4px 9px;
+  border: 1px solid light-dark(rgb(255 255 255 / 80%), rgb(255 255 255 / 30%));
+  border-radius: 999px;
+  background: light-dark(rgb(255 255 255 / 76%), rgb(28 28 31 / 76%));
+  backdrop-filter: blur(12px) saturate(140%);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: clamp(12px, 1.5vw, 16px);
+  font-weight: 600;
+}
+.pf-board-group-edit {
+  position: absolute;
+  inset: 12px 12px auto auto;
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  padding: 0;
+  border: 1px solid var(--pf-edge);
+  border-radius: 50%;
+  background: var(--pf-glass);
+  backdrop-filter: blur(12px);
+  color: inherit;
+  cursor: pointer;
+}
+.pf-board-group-edit[hidden] { display: none; }
+.pf-board-group-edit svg { fill: currentColor; }
+@media (hover: hover) {
+  .pf-board-group-card:not(:hover):not(:focus-within) .pf-board-group-edit {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* Keep the native board link and collage, with the title inside the glass frame. */
+[data-pf-board-list] [data-test-id="profile-board-card"] [data-test-id^="boardCard-"]:has([data-test-id="board-card-title"]) {
+  color-scheme: light dark;
+  position: relative;
+  padding: 5px;
+  border: 1px solid light-dark(rgb(255 255 255 / 92%), rgb(255 255 255 / 28%));
+  border-radius: 18px;
+  background: var(--pf-glass);
+  box-shadow: 0 2px 9px rgb(0 0 0 / 13%), inset 0 0 0 1px rgb(120 120 120 / 15%);
+}
+[data-pf-board-list] [data-test-id="profile-board-card"] [data-test-id^="boardCard-"]:has([data-test-id="board-card-title"]) > :first-child {
+  border-radius: 13px;
+}
+[data-pf-board-list] [data-test-id="profile-board-card"] [data-test-id^="boardCard-"] > :has(> [data-test-id="board-card-title"]) {
+  position: absolute;
+  inset: auto 12px 12px;
+  z-index: 1;
+  margin: 0 !important;
+  padding: 0 !important;
+  pointer-events: none;
+}
+[data-pf-board-list] [data-test-id="profile-board-card"] :has(> [data-test-id="board-card-title"]) > :not([data-test-id="board-card-title"]),
+[data-pf-board-list] [data-test-id="profile-board-card"] [data-test-id="board-card-title"] > :not(h2) {
+  display: none !important;
+}
+[data-pf-board-list] [data-test-id="profile-board-card"] [data-test-id="board-card-title"] {
+  display: block !important;
+  padding: 4px 9px;
+  border: 1px solid light-dark(rgb(255 255 255 / 80%), rgb(255 255 255 / 30%));
+  border-radius: 999px;
+  background: light-dark(rgb(255 255 255 / 76%), rgb(28 28 31 / 76%));
+  backdrop-filter: blur(12px) saturate(140%);
+}
+[data-pf-board-list] [data-test-id="profile-board-card"] [data-test-id="board-card-title"] > h2 {
+  color: var(--pf-ink);
+  text-align: center;
+  font-size: clamp(12px, 1.5vw, 16px);
+}
+[data-pf-board-list] [data-test-id="profile-board-card"] div:has(> [role="button"] > button[aria-label="編集"]) {
+  inset: 0 0 auto auto !important;
+  z-index: 2 !important;
+}
 
 .pf-actions, .pf-create {
   color-scheme: light dark;
@@ -26,11 +212,17 @@
   box-shadow: 0 4px 20px rgb(0 0 0 / 15%);
   z-index: 30;
 }
+body {
+  --pf-tools-width: calc(var(--pf-tool-step) + var(--pf-create-slot));
+}
+body:has(.pf-create:not([hidden])) {
+  --pf-create-slot: var(--pf-tool-step);
+}
 .pf-actions {
-  inset-inline: 0;
+  inset-inline: 0 var(--pf-tools-width);
   margin-inline: auto;
   inline-size: max-content;
-  max-inline-size: calc(100% - 2 * (var(--pf-gap) + var(--pf-create-size) + 8px));
+  max-inline-size: max(0px, calc(100% - var(--pf-tools-width) - 2 * var(--pf-gap)));
   display: flex;
   align-items: center;
   gap: 4px;
@@ -52,34 +244,47 @@
   text-decoration: none;
   cursor: pointer;
 }
-.pf-actions > :is(a, button):hover,
 .pf-actions > [aria-current="page"] { background: color-mix(in srgb, currentColor 12%, transparent); }
 .pf-actions > :focus-visible { outline-offset: -2px; }
 .pf-actions > button:disabled { opacity: .45; cursor: default; }
 .pf-create {
-  inset-inline-end: var(--pf-gap);
+  inset-inline-end: var(--pf-dock-end, var(--pf-gap));
+  inset-block-end: calc(var(--pf-gap) + 13px);
   display: grid;
   place-items: center;
-  inline-size: var(--pf-create-size);
-  block-size: var(--pf-create-size);
+  inline-size: var(--pf-tool-size);
+  block-size: var(--pf-tool-size);
   padding: 0;
   cursor: pointer;
 }
 .pf-actions > [hidden], .pf-create[hidden] { display: none; }
+body:has(.pf-create:not([hidden])) > .layer_J:has(#board_actions[role="menu"]) {
+  z-index: 32 !important;
+}
+body:has(.pf-create:not([hidden])) div:has(> #board_actions[role="menu"]) {
+  position: fixed !important;
+  inset: auto var(--pf-dock-end) calc(var(--pf-gap) + 13px + var(--pf-tool-size) + 6px) auto !important;
+  transform: none !important;
+}
 .pf-icon { font: 22px system-ui, sans-serif; line-height: 1; }
 .pf-icon > svg { display: block; inline-size: 22px; block-size: 22px; fill: currentColor; }
 .pf-icon-home { color: #e60023; }
 .pf-icon-create {
   display: grid;
   place-items: center;
-  inline-size: 24px;
-  block-size: 24px;
+  inline-size: 30px;
+  block-size: 30px;
   border-radius: 50%;
   background: #e60023;
   color: white;
 }
-.pf-icon-create { inline-size: 30px; block-size: 30px; }
-.pf-create:hover .pf-icon-create { background: #c90020; }
+.pf-icon-create::before, .pf-icon-create::after {
+  content: "";
+  grid-area: 1 / 1;
+  background: currentColor;
+}
+.pf-icon-create::before { inline-size: 12px; block-size: 2px; }
+.pf-icon-create::after { inline-size: 2px; block-size: 12px; }
 .pf-icon-search {
   box-sizing: border-box;
   position: relative;
@@ -122,7 +327,7 @@ html[data-pf-search-open] [data-pf-search] {
   backdrop-filter: none !important;
   pointer-events: none;
 }
-[data-pf-header-profile], [data-pf-header-account], [data-pf-search],
+[data-pf-search],
 [data-pf-native-search-trigger], .pf-search-trigger {
   color-scheme: light dark;
   pointer-events: auto;
@@ -132,26 +337,39 @@ html[data-pf-search-open] [data-pf-search] {
   backdrop-filter: blur(18px) saturate(155%);
   box-shadow: 0 4px 20px rgb(0 0 0 / 15%);
 }
-[data-pf-header-profile], [data-pf-header-account], [data-pf-native-search-trigger], .pf-search-trigger {
+[data-pf-native-search-trigger], .pf-search-trigger {
   position: fixed !important;
-  inset-block-start: var(--pf-gap);
-  min-inline-size: 42px;
-  min-block-size: 42px;
+  inset: auto var(--pf-tool-inset, var(--pf-gap)) calc(var(--pf-gap) + 13px) auto !important;
+  inline-size: var(--pf-tool-size);
+  block-size: var(--pf-tool-size);
+  display: grid;
+  place-items: center;
   z-index: 31;
 }
-[data-pf-header-profile] {
-  inset: var(--pf-gap) calc(var(--pf-gap) + 48px) auto auto !important;
-  display: grid;
-  place-items: center;
+body:has(.pf-actions) {
+  --pf-dock-end: calc((100% - var(--pf-actions-width, 0px) - var(--pf-tools-width)) / 2);
+  --pf-search-inset: calc(var(--pf-dock-end) + var(--pf-create-slot));
 }
-[data-pf-header-account] { inset: var(--pf-gap) var(--pf-gap) auto auto !important; }
 [data-pf-native-search-trigger], .pf-search-trigger {
-  inset: var(--pf-gap) auto auto var(--pf-gap) !important;
-  display: grid;
-  place-items: center;
-  color: var(--pf-ink);
+  --pf-tool-inset: var(--pf-search-inset, var(--pf-gap));
+  color: #202124 !important;
+  background: var(--pf-glass) !important;
   border: 1px solid var(--pf-edge);
   cursor: pointer;
+}
+[data-pf-native-search-trigger] svg {
+  color: inherit !important;
+  fill: currentColor !important;
+}
+[data-pf-native-search-trigger] svg path {
+  stroke: white;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+.pf-search-trigger .pf-icon-search {
+  filter: drop-shadow(1px 0 white) drop-shadow(-1px 0 white)
+    drop-shadow(0 1px white) drop-shadow(0 -1px white);
 }
 html[data-pf-search-open] [data-pf-search] {
   inset: calc(var(--pf-gap) + 50px) auto auto var(--pf-gap) !important;
@@ -179,7 +397,7 @@ html[data-pf-search-open] [data-pf-search] {
 }
 .pf-actions > [aria-current="page"] .pf-tab-label { display: block; }
 @media (max-width: 430px) {
-  .pf-actions { margin-inline-start: 12px; }
+  .pf-actions > :is(a, button) { inline-size: 46px; }
 }
 [data-pf-header-wall] :is(a[href], button, input, [role="button"], [role="menu"]) {
   pointer-events: auto;
@@ -190,46 +408,53 @@ html[data-pf-search-open] [data-pf-search] {
   box-shadow: none !important;
 }
 
-/* Pinterest keeps ownership of the tabs, including their selection and links. */
-[data-pf-home-tabs-shell] {
-  position: sticky !important;
-  inset-block-start: calc(var(--pf-gap) + 50px) !important;
-  z-index: 29 !important;
-}
-[data-pf-home-tabs-shell], [data-pf-home-tabs-wrapper] {
+/* Apply the fixed layout even when Pinterest remounts its sticky wrappers. */
+[data-test-id="homefeed-feed"] :is(
+  :has([data-root-margin="more-ideas-tabs"]),
+  [data-root-margin="more-ideas-tabs"],
+  [data-root-margin="more-ideas-tabs"] :has(> [role="tablist"], [role="tablist"] > #homefeed)
+) {
   background: transparent !important;
   transform: none !important;
+  translate: none !important;
+  will-change: auto !important;
+  transition: none !important;
+  animation: none !important;
   box-shadow: none !important;
   overflow: visible !important;
 }
-[data-pf-home-tabs-area] {
+[data-test-id="homefeed-feed"] :is(.sticky_K, [style*="position: sticky"]):has([data-root-margin="more-ideas-tabs"]) {
+  z-index: 29 !important;
+}
+[data-root-margin="more-ideas-tabs"] {
   margin-inline: var(--pf-gap) !important;
   padding-inline: 0 !important;
 }
-[data-pf-home-tabs-track] {
+[data-root-margin="more-ideas-tabs"] [style*="transition: left"] {
   inset-inline: auto !important;
-  transition: none !important;
   inline-size: 100%;
   min-inline-size: 0;
 }
-[data-pf-home-tabs-track] > :has(> [data-pf-home-tablist]) {
-  inline-size: 100%;
-  min-inline-size: 0;
-}
-[data-pf-home-tabs-area] [style*="linear-gradient"]:has(button[aria-label="次のタブ"], button[aria-label="前のタブ"]) {
+[data-root-margin="more-ideas-tabs"] [style*="linear-gradient"]:has(button[aria-label="次のタブ"], button[aria-label="前のタブ"]) {
   display: none !important;
 }
-[data-pf-home-tablist] {
+[role="tablist"]:has(> #homefeed[role="tab"]) {
+  position: fixed !important;
+  inset: var(--pf-gap) var(--pf-gap) auto !important;
+  transition: none !important;
+  animation: none !important;
+  z-index: 29;
   display: flex !important;
   flex-wrap: nowrap !important;
   justify-content: start !important;
   align-self: center;
   box-sizing: border-box;
   inline-size: max-content;
-  max-inline-size: 100%;
+  max-inline-size: calc(100% - 2 * var(--pf-gap));
   margin-inline: auto;
   padding: 4px 8px;
   overflow-x: auto;
+  pointer-events: auto;
   overscroll-behavior-inline: contain;
   scrollbar-width: thin;
   color-scheme: light dark;
@@ -239,18 +464,72 @@ html[data-pf-search-open] [data-pf-search] {
   backdrop-filter: blur(18px) saturate(155%);
   box-shadow: 0 4px 20px rgb(0 0 0 / 15%);
 }
-[data-pf-home-tablist] > [role="tab"] { flex: none; }
-[data-pf-home-tablist] > [role="tab"] > div > div { background: transparent !important; }
-[data-pf-home-tablist] > [role="tab"]:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
-[data-pf-home-tabs-fallback] {
-  position: fixed;
-  inset: calc(var(--pf-gap) + 50px) var(--pf-gap) auto;
-  max-inline-size: calc(100% - 2 * var(--pf-gap));
-  z-index: 29;
-}
-[data-pf-home-tabs-area] :has(> div > [data-pf-home-tabs-track]) {
-  min-inline-size: 0;
-}
-[data-pf-home-tablist] > [aria-selected="true"] > div > div {
+[role="tablist"]:has(> #homefeed[role="tab"]) > [role="tab"] { flex: none; }
+[role="tablist"]:has(> #homefeed[role="tab"]) > [role="tab"] > div > div { background: transparent !important; }
+[role="tablist"]:has(> #homefeed[role="tab"]) > [role="tab"]:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+[role="tablist"]:has(> #homefeed[role="tab"]) > [aria-selected="true"] > div > div {
   background: color-mix(in srgb, currentColor 12%, transparent) !important;
+  border-radius: 999px !important;
+}
+
+/* Shared hover and press feedback for the extension's controls. */
+:is(
+  .pf-actions > a, .pf-create, .pf-search-trigger, [data-pf-native-search-trigger],
+  .pf-board-filters button, .pf-board-group-edit, .pf-board-group-card,
+  [role="tablist"]:has(> #homefeed[role="tab"]) > [role="tab"],
+  #board_actions > div > [role="menuitem"]
+) {
+  transition: scale var(--pf-motion), opacity var(--pf-motion);
+}
+:is(
+  .pf-actions > a, .pf-board-filters button,
+  [role="tablist"]:has(> #homefeed[role="tab"]) > [role="tab"],
+  #board_actions > div > [role="menuitem"]
+) { position: relative; }
+
+:is(
+  .pf-actions > a, .pf-create, .pf-search-trigger, [data-pf-native-search-trigger],
+  .pf-board-filters button, .pf-board-group-edit,
+  [role="tablist"]:has(> #homefeed[role="tab"]) > [role="tab"],
+  #board_actions > div > [role="menuitem"]
+)::after,
+.pf-board-group-card > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--pf-hover-glint);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--pf-motion);
+}
+@media (hover: hover) {
+  :is(
+    .pf-actions > a, .pf-create, .pf-search-trigger, [data-pf-native-search-trigger],
+    .pf-board-filters button, .pf-board-group-edit,
+    [role="tablist"]:has(> #homefeed[role="tab"]) > [role="tab"],
+    #board_actions > div > [role="menuitem"]
+  ):hover::after,
+  .pf-board-group-card > a:hover::after { opacity: 1; }
+}
+:is(
+  .pf-actions > a, .pf-create, .pf-search-trigger, [data-pf-native-search-trigger],
+  .pf-board-filters button, .pf-board-group-edit,
+  [role="tablist"]:has(> #homefeed[role="tab"]) > [role="tab"],
+  #board_actions > div > [role="menuitem"]
+):active,
+.pf-board-group-card:has(> a:active) { scale: var(--pf-press-scale); }
+
+.pf-board-group-card > a::after {
+  inset: 0;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 5px var(--pf-hover-glint);
+  background: transparent;
+}
+.pf-board-group-edit { z-index: 1; }
+:is([data-pf-native-search-trigger], [role="tablist"]:has(> #homefeed[role="tab"]) > [role="tab"],
+  #board_actions > div > [role="menuitem"]) .tapTransition_1f { transform: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --pf-motion: 0s; --pf-press-scale: 1; }
 }
