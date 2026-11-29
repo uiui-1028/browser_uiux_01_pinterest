@@ -9,6 +9,25 @@
   const iconSources = new WeakMap();
   const profile = "/uiuiui_0424";
   const boards = profile + "/";
+  const boardFilterStorageKey = "pf-board-filters:" + profile;
+  const selectedBoardThemes = loadBoardThemes();
+
+  function loadBoardThemes() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(boardFilterStorageKey));
+      return new Set(Array.isArray(saved) ? saved.filter(theme => typeof theme === "string" && theme) : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  function saveBoardThemes() {
+    try {
+      localStorage.setItem(boardFilterStorageKey, JSON.stringify([...selectedBoardThemes]));
+    } catch {
+      // Keep the current selection usable when browser storage is unavailable.
+    }
+  }
   const pins = profile + "/_pins/";
   const homePath = "/home";
   const isPinsPath = path => path === pins || path === boards + "pins/";
@@ -248,7 +267,7 @@
     filters.className = "pf-board-filters";
     filters.setAttribute("role", "group");
     filters.setAttribute("aria-label", "ボードテーマ");
-    const selected = new Set();
+    const selected = selectedBoardThemes;
     const groups = new Map();
     const cards = new Map();
 
@@ -270,6 +289,7 @@
       button.onclick = () => {
         if (!theme) selected.clear();
         else if (!selected.delete(theme)) selected.add(theme);
+        saveBoardThemes();
         applyFilter();
       };
       filters.append(button);
@@ -367,7 +387,6 @@
         if (group.grid.childElementCount) continue;
         group.section.remove();
         group.button.remove();
-        selected.delete(theme);
         groups.delete(theme);
       }
       applyFilter();
